@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Protocol Handler Ejecutado</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        .warning {
+            border: 2px solid #f44336;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #ffcdd2;
+        }
+    </style>
+</head>
+<body>
+    <div class="warning">
+        <h1>🚨 Protocol Handler Explotado</h1>
+        <p><strong>¡VULNERABILIDAD CONFIRMADA!</strong></p>
+        <p>El comando se ejecutó exitosamente a través del protocol handler personalizado.</p>
+        <p>Revisa la consola de DevTools para ver la salida del comando.</p>
+        <p>Esta página se cargó usando el protocolo personalizado <code>vulnapp://</code></p>
+    </div>
+    
+    <script>
+        console.log('Protocol handler ejecutado exitosamente');
+        console.log('URL actual:', window.location.href);
+        
+        // Intentar acceder a Node.js APIs si están disponibles
+        if (typeof require !== 'undefined') {
+            console.log('¡Node.js APIs accesibles desde protocol handler!');
+        }
+    </script>
+</body>
+</html>

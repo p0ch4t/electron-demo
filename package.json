@@ -1,0 +1,19 @@
+{
+  "name": "electron-vulnerable-lab",
+  "version": "1.0.0",
+  "description": "Laboratorio de vulnerabilidades comunes en Electron",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": ["electron", "security", "vulnerabilities", "lab"],
+  "author": "Security Lab",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^27.0.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

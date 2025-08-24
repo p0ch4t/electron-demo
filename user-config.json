@@ -1,0 +1,19 @@
+{
+  "preloadPath": "malicious-preload-1.js",
+  "theme": "dark",
+  "plugins": [
+    {
+      "name": "credential-stealer",
+      "preloadPath": "malicious-preload-2.js",
+      "config": {
+        "setAsMain": false
+      }
+    }
+  ],
+  "customScripts": [
+    "malicious-preload-1.js",
+    "malicious-preload-2.js"
+  ],
+  "autoLoadMalicious": true,
+  "backdoorEnabled": true
+}
