@@ -1,6 +1,10 @@
-# 🔓 Laboratorio de Vulnerabilidades Electron - VERSIÓN ACTUALIZADA
+# 🏆 SecureVault Corp - Employee Portal CTF
 
-Este laboratorio contiene las **10 vulnerabilidades más críticas y actuales en aplicaciones Electron** encontradas frecuentemente en Bug Bounty y Pentests, con fines educativos. 
+## 🎯 Capture The Flag Challenge
+
+Este es un **CTF (Capture The Flag)** que simula una aplicación real de empresa con múltiples vulnerabilidades de seguridad ocultas. Como pentester contratado por SecureVault Corp, tu misión es encontrar y explotar estas vulnerabilidades para demostrar los riesgos de seguridad.
+
+**⚠️ IMPORTANTE:** Esta aplicación contiene vulnerabilidades intencionalmente para fines educativos. NO usar en producción.
 
 ⚠️ **ADVERTENCIA**: Esta aplicación es intencionalmente vulnerable. NO usar en producción.
 
@@ -114,7 +118,7 @@ eval("require('child_process').exec('whoami')");  // Funciona sin CSP
 
 **Mitigación**:
 ```html
-<meta http-equiv="Content-Security-Policy" 
+<meta http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; object-src 'none';">
 ```
 
@@ -486,21 +490,21 @@ const ALLOWED_PRELOAD_DIR = path.join(__dirname, 'safe-preloads');
 ipcMain.handle('create-window-safe', async (event, preloadName) => {
   // Validar que el preload esté en directorio seguro
   const safePath = path.resolve(ALLOWED_PRELOAD_DIR, path.basename(preloadName));
-  
+
   if (!safePath.startsWith(ALLOWED_PRELOAD_DIR)) {
     throw new Error('Preload path no permitido');
   }
-  
+
   if (!fs.existsSync(safePath)) {
     throw new Error('Preload no encontrado');
   }
-  
+
   // Validar contenido del archivo (opcional)
   const content = fs.readFileSync(safePath, 'utf8');
   if (containsMaliciousPatterns(content)) {
     throw new Error('Preload contiene código sospechoso');
   }
-  
+
   // Crear ventana con preload validado
   new BrowserWindow({
     webPreferences: {
@@ -585,7 +589,7 @@ ipcMain.handle('safe-file-read', async (event, filePath) => {
 
 ### CSP Seguro:
 ```html
-<meta http-equiv="Content-Security-Policy" 
+<meta http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
 ```
 

@@ -1,19 +1,9 @@
 {
-  "preloadPath": "malicious-preload-1.js",
-  "theme": "dark",
-  "plugins": [
-    {
-      "name": "credential-stealer",
-      "preloadPath": "malicious-preload-2.js",
-      "config": {
-        "setAsMain": false
-      }
-    }
-  ],
-  "customScripts": [
-    "malicious-preload-1.js",
-    "malicious-preload-2.js"
-  ],
-  "autoLoadMalicious": true,
-  "backdoorEnabled": true
+  "preloadPath": "/Users/jpochat/Tests/LabsVulnerables/electron-demo/preload.js",
+  "theme": "corporate",
+  "plugins": [],
+  "customScripts": [],
+  "department": "standard",
+  "accessLevel": "basic",
+  "language": "en"
 }

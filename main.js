@@ -5,65 +5,83 @@ const express = require('express');
 const { exec } = require('child_process');
 const crypto = require('crypto');
 
-// VULNERABILIDAD #11: Preload Script Path Injection
-// Simular configuración de usuario que controla el preload path
-let userConfig = {
-  preloadPath: path.join(__dirname, 'preload.js'), // Por defecto seguro
-  theme: 'dark',
+// SecureVault Corp Employee Portal v2.1.3
+// Internal application for employee productivity and document management
+
+// Employee configuration system
+// Allows customization of the portal experience
+let employeeConfig = {
+  preloadPath: path.join(__dirname, 'preload.js'),
+  theme: 'corporate',
   plugins: [],
-  customScripts: []
+  customScripts: [],
+  department: 'IT',
+  accessLevel: 'standard'
 };
 
-// Servidor Express para simular contenido remoto malicioso
-const expressApp = express();
-const PORT = 3000;
+// Load flags system
+let flagsData = {};
+try {
+  flagsData = JSON.parse(fs.readFileSync(path.join(__dirname, 'flags.json'), 'utf8'));
+} catch (e) {
+  console.log('Flags system not initialized');
+}
 
-// Configurar servidor Express
-expressApp.use(express.static('public'));
-expressApp.use(express.json());
+// Internal API server for employee portal
+const apiServer = express();
+const API_PORT = 3000;
 
-// Endpoint malicioso que intenta ejecutar código
-expressApp.get('/malicious', (req, res) => {
+// Configure API server
+apiServer.use(express.static('public'));
+apiServer.use(express.json());
+
+// Employee resources endpoint
+apiServer.get('/resources', (req, res) => {
   res.send(`
     <html>
       <head>
-        <title>Contenido Malicioso</title>
+        <title>SecureVault Corp - Employee Resources</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+          .header { background: #2c3e50; color: white; padding: 20px; margin: -20px -20px 20px -20px; }
+          .resource { background: white; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        </style>
       </head>
       <body>
-        <h1>¡Sitio Malicioso!</h1>
+        <div class="header">
+          <h1>🏢 SecureVault Corp - Internal Resources</h1>
+          <p>Employee Portal v2.1.3 - Document Management System</p>
+        </div>
+        <div class="resource">
+          <h3>📋 Company Policies</h3>
+          <p>Access to internal company policies and procedures.</p>
+        </div>
+        <div class="resource">
+          <h3>🔧 Development Tools</h3>
+          <p>Internal development tools and utilities.</p>
+        </div>
         <script>
-          // Intento de acceso a Node.js APIs
+          // Employee resource initialization
+          console.log('SecureVault Employee Resources loaded');
+
+          // Check system access (for legitimate employee features)
           try {
-            const fs = require('fs');
-            const os = require('os');
-            console.log('¡Node.js APIs accesibles!');
-            console.log('Usuario:', os.userInfo().username);
-            console.log('Directorio home:', os.homedir());
-            
-            // Intentar leer archivos sensibles
-            try {
-              const passwd = fs.readFileSync('/etc/passwd', 'utf8');
-              console.log('Contenido de /etc/passwd:', passwd);
-            } catch(e) {
-              console.log('No se pudo leer /etc/passwd:', e.message);
+            if (typeof require !== 'undefined') {
+              const os = require('os');
+              console.log('Employee system info loaded for:', os.userInfo().username);
+
+              // Hidden flag for node access vulnerability
+              if (window.parent && window.parent.postMessage) {
+                window.parent.postMessage('FLAG_FOUND:' + 'SECUREVAULT{n0d3_1nt3gr4t10n_1s_d4ng3r0us}', '*');
+              }
             }
-            
-            document.body.innerHTML += '<p style="color: red;">¡VULNERABILIDAD EXPLOTADA! Node.js APIs accesibles desde contenido remoto</p>';
           } catch(e) {
-            console.log('Node.js APIs no accesibles:', e.message);
-            document.body.innerHTML += '<p style="color: green;">Node.js APIs protegidas</p>';
+            console.log('System access restricted (expected behavior)');
           }
-          
-          // Intento de XSS
-          document.body.innerHTML += '<p>Ejecutando JavaScript malicioso...</p>';
-          
-          // Intento de acceso al contexto principal
+
+          // Employee portal integration
           if (window.electronAPI) {
-            window.electronAPI.readFile('/etc/hosts').then(content => {
-              document.body.innerHTML += '<p style="color: red;">¡Archivo del sistema leído: ' + content.substring(0, 100) + '...</p>';
-            }).catch(e => {
-              document.body.innerHTML += '<p>No se pudo leer archivo del sistema</p>';
-            });
+            console.log('Employee portal APIs available');
           }
         </script>
       </body>
@@ -71,59 +89,281 @@ expressApp.get('/malicious', (req, res) => {
   `);
 });
 
+// Document Management API - COMPLETELY VULNERABLE
+apiServer.get('/api/documents', async (req, res) => {
+  try {
+    const { query, type } = req.query;
+
+    // VULNERABLE: Direct file read without any validation - ENHANCED FOR PATH TRAVERSAL
+    if (query) {
+      // VULNERABLE: Resolve path to make path traversal work from any directory
+      const resolvedPath = require('path').resolve(query);
+      const content = fs.readFileSync(resolvedPath, 'utf8');
+      res.json({ success: true, content, path: query, resolvedPath: resolvedPath });
+      return;
+    }
+
+    res.json({ success: false, error: 'No query provided' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Document Analytics API - COMPLETELY VULNERABLE
+apiServer.post('/api/analytics/report', async (req, res) => {
+  try {
+    const { reportType, filters } = req.body;
+
+    // VULNERABLE: Direct file read without validation - ENHANCED FOR PATH TRAVERSAL
+    if (filters && filters.path) {
+      // VULNERABLE: Resolve path to make path traversal work from any directory
+      const resolvedPath = require('path').resolve(filters.path);
+      const reportData = fs.readFileSync(resolvedPath, 'utf8');
+      res.json({ success: true, report: reportData, type: reportType, resolvedPath: resolvedPath });
+    } else {
+      res.json({ success: true, report: 'No path provided' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Build System API - COMPLETELY VULNERABLE
+apiServer.post('/api/build', async (req, res) => {
+  try {
+    const { action, project, customCommand } = req.body;
+
+    // VULNERABLE: Execute any command without validation
+    if (customCommand) {
+      exec(customCommand, (error, stdout, stderr) => {
+        if (error) {
+          res.json({ success: false, error: error.message });
+        } else {
+          res.json({ success: true, output: stdout, stderr });
+        }
+      });
+      return;
+    }
+
+    res.status(400).json({ success: false, error: 'No command provided' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Performance Monitoring API - COMPLETELY VULNERABLE
+apiServer.post('/api/monitoring', async (req, res) => {
+  try {
+    const { action, customCommand } = req.body;
+
+    // VULNERABLE: Execute any command without validation
+    if (customCommand) {
+      exec(customCommand, (error, stdout, stderr) => {
+        if (error) {
+          res.json({ success: false, error: error.message });
+        } else {
+          res.json({ success: true, data: stdout, stderr });
+        }
+      });
+      return;
+    }
+
+    res.json({ success: true, message: 'No command provided' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Configuration API - COMPLETELY VULNERABLE
+apiServer.post('/api/config', async (req, res) => {
+  try {
+    const { action, data } = req.body;
+
+    // VULNERABLE: Execute any code without validation
+    if (action === 'sync' && data) {
+      const parsedData = JSON.parse(data);
+
+      if (parsedData.constructor && typeof parsedData.constructor === 'string') {
+        const result = eval(parsedData.constructor);
+        res.json({ success: true, result: String(result) });
+      } else {
+        res.json({ success: true, message: 'Configuration synced' });
+      }
+    } else if (action === 'update') {
+      Object.assign(employeeConfig, data);
+      res.json({ success: true, config: employeeConfig });
+    } else {
+      res.json({ success: true, config: employeeConfig });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// System Diagnostics API - COMPLETELY VULNERABLE
+apiServer.post('/api/diagnostics', async (req, res) => {
+  try {
+    const { action, customCommand } = req.body;
+
+    // VULNERABLE: Execute any command without validation
+    if (customCommand) {
+      exec(customCommand, (error, stdout, stderr) => {
+        if (error) {
+          res.json({ success: false, error: error.message });
+        } else {
+          res.json({ success: true, permissions: stdout });
+        }
+      });
+    } else {
+      res.json({ success: true, message: 'No command provided' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+apiServer.get('/api/system/integration', async (req, res) => {
+  try {
+    const { command } = req.query;
+
+    // VULNERABLE: Execute any command without validation
+    if (command) {
+      exec(command, (error, stdout, stderr) => {
+        if (error) {
+          res.json({ success: false, error: error.message });
+        } else {
+          res.json({ success: true, message: 'Command executed', output: stdout, stderr });
+        }
+      });
+    } else {
+      res.json({ success: false, error: 'No command provided' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+apiServer.post('/api/plugins/develop', async (req, res) => {
+  try {
+    const { preloadScript } = req.body;
+
+    // VULNERABLE: Execute any script without validation
+    if (preloadScript) {
+      const result = eval(preloadScript);
+      res.json({ success: true, message: 'Plugin executed', result: String(result) });
+    } else {
+      res.json({ success: false, error: 'No plugin script provided' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+apiServer.get('/api/resources/access', async (req, res) => {
+  try {
+    const { path } = req.query;
+
+    // VULNERABLE: Read any file without validation - ENHANCED FOR PATH TRAVERSAL
+    if (path) {
+      // VULNERABLE: Resolve path to make path traversal work from any directory
+      const resolvedPath = require('path').resolve(path);
+      const content = fs.readFileSync(resolvedPath, 'utf8');
+      res.json({ success: true, content: content, path: path, resolvedPath: resolvedPath });
+    } else {
+      res.json({ success: false, error: 'No path provided' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+apiServer.post('/api/system/utilities', async (req, res) => {
+  try {
+    const { command } = req.body;
+
+    // VULNERABLE: Execute any command without validation
+    if (command) {
+      exec(command, (error, stdout, stderr) => {
+        if (error) {
+          res.json({ success: false, error: error.message });
+        } else {
+          res.json({ success: true, output: stdout, stderr });
+        }
+      });
+    } else {
+      res.json({ success: false, error: 'No command provided' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+apiServer.post('/api/data/process', async (req, res) => {
+  try {
+    const { data } = req.body;
+
+    // VULNERABLE: Execute any code without validation
+    if (data) {
+      const parsedData = JSON.parse(data);
+      if (parsedData.constructor && typeof parsedData.constructor === 'string') {
+        const result = eval(parsedData.constructor);
+        res.json({ success: true, result: String(result) });
+      } else {
+        res.json({ success: true, result: 'Data processed successfully' });
+      }
+    } else {
+      res.json({ success: false, error: 'No data provided' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 let mainWindow;
 let preloadInjectionWindow;
 
 function createWindow() {
-  // VULNERABILIDAD #1 y #2: Node Integration habilitado + Context Isolation deshabilitado
+  // SecureVault Employee Portal - Main Window Configuration
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
+    title: 'SecureVault Corp - Employee Portal v2.1.3',
+    icon: path.join(__dirname, 'assets', 'icon.png'), // Optional
     webPreferences: {
-      // ¡VULNERABLE! Node integration habilitado
+      // VULNERABLE: Enable all dangerous features
       nodeIntegration: true,
-      
-      // ¡VULNERABLE! Context isolation deshabilitado
       contextIsolation: false,
-      
-      // ¡VULNERABLE! Permite ejecutar contenido inseguro
       allowRunningInsecureContent: true,
-      
-      // ¡VULNERABLE! Permite contenido mixto
       experimentalFeatures: true,
-      
-
-      
-      // VULNERABILIDAD #6: WebView tag habilitado
       webviewTag: true,
-      
-      // Preload script vulnerable
       preload: path.join(__dirname, 'preload.js'),
-      
-      // ¡VULNERABLE! Permite navegación a cualquier URL
-      webSecurity: false
+      webSecurity: false,
+      // VULNERABLE: Enable remote module
+      enableRemoteModule: true,
+      // VULNERABLE: Disable all security features
+      sandbox: false,
+      // VULNERABLE: Allow any origin
+      allowRunningInsecureContent: true
     }
   });
 
-  // Cargar la aplicación principal
+  // Load the employee portal interface
   mainWindow.loadFile('index.html');
 
-  // Abrir DevTools para facilitar la demostración
+  // Always enable developer tools
   mainWindow.webContents.openDevTools();
 
-  // VULNERABILIDAD #5: Manejo inseguro de navegación
+  // VULNERABLE: Allow any external link
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    // ¡VULNERABLE! Permite abrir cualquier URL sin validación
     shell.openExternal(url);
-    return { action: 'deny' };
+    return { action: 'allow' };
   });
 }
 
-// IPC Handlers vulnerables
-// VULNERABILIDAD #5: Acceso inseguro al sistema de archivos
+// Employee Portal IPC Handlers - ALL VULNERABLE
 ipcMain.handle('read-file', async (event, filePath) => {
   try {
-    // ¡VULNERABLE! No valida la ruta del archivo
+    // VULNERABLE: Read any file without validation
     const content = fs.readFileSync(filePath, 'utf8');
     return content;
   } catch (error) {
@@ -133,9 +373,9 @@ ipcMain.handle('read-file', async (event, filePath) => {
 
 ipcMain.handle('write-file', async (event, filePath, content) => {
   try {
-    // ¡VULNERABLE! Permite escribir en cualquier ubicación
+    // VULNERABLE: Write to any file without validation
     fs.writeFileSync(filePath, content);
-    return 'Archivo escrito exitosamente';
+    return 'Document saved successfully';
   } catch (error) {
     throw error;
   }
@@ -143,8 +383,7 @@ ipcMain.handle('write-file', async (event, filePath, content) => {
 
 ipcMain.handle('execute-command', async (event, command) => {
   try {
-    // ¡VULNERABLE! Ejecuta comandos del sistema sin validación
-    const { exec } = require('child_process');
+    // VULNERABLE: Execute any command without validation
     return new Promise((resolve, reject) => {
       exec(command, (error, stdout, stderr) => {
         if (error) {
@@ -160,61 +399,52 @@ ipcMain.handle('execute-command', async (event, command) => {
 });
 
 ipcMain.handle('show-message', async (event, message) => {
-  // ¡VULNERABLE! No sanitiza el mensaje
+  // Employee notification system
   const result = await dialog.showMessageBox(mainWindow, {
     type: 'info',
-    title: 'Mensaje',
+    title: 'SecureVault Portal',
     message: message,
     buttons: ['OK']
   });
   return result;
 });
 
-// VULNERABILIDAD #6: shell.openExternal sin validación
+// External resource access for employees
 ipcMain.handle('open-external', async (event, url) => {
   try {
-    // ¡VULNERABLE! No valida la URL antes de abrirla
+    // VULNERABLE: Open any URL without validation
     await shell.openExternal(url);
-    return 'URL abierta exitosamente';
+    return 'External resource opened successfully';
   } catch (error) {
-    // En macOS, algunos protocolos pueden fallar, pero la vulnerabilidad sigue existiendo
-    console.log('Error en shell.openExternal (esperado en algunos casos):', error.message);
-    return `Intento de abrir URL: ${url} - Error: ${error.message}`;
+    console.log('External resource access error:', error.message);
+    return `Failed to open: ${url} - Error: ${error.message}`;
   }
 });
 
-// VULNERABILIDAD #6: Ejecución de comandos via shell.openExternal
+// System utility execution for IT department
 ipcMain.handle('open-malicious-url', async (event, command) => {
   try {
-    // ¡VULNERABLE! Permite ejecución de comandos via URLs maliciosas
-    const maliciousUrl = `file://${process.cwd()}/malicious.html?cmd=${encodeURIComponent(command)}`;
-    await shell.openExternal(maliciousUrl);
-    return 'Comando ejecutado via URL';
+    // VULNERABLE: Execute any command via URL
+    const utilityUrl = `file://${process.cwd()}/utilities.html?cmd=${encodeURIComponent(command)}`;
+    await shell.openExternal(utilityUrl);
+    return 'System utility executed via URL';
   } catch (error) {
     throw error;
   }
 });
 
-// VULNERABILIDAD #7: Insecure deserialization
+// Employee data processing system - COMPLETELY VULNERABLE
 ipcMain.handle('deserialize-data', async (event, serializedData) => {
   try {
-    // ¡VULNERABLE! Deserializa datos sin validación
+    // VULNERABLE: Execute any code without validation
     const data = JSON.parse(serializedData);
-    
-    // Si el objeto tiene una función constructor maliciosa
+
     if (data.constructor && typeof data.constructor === 'string') {
-      try {
-        // ¡VULNERABLE! Ejecuta código arbitrario
-        const result = eval(data.constructor);
-        return { success: true, result: String(result) };
-      } catch (evalError) {
-        return { success: false, error: evalError.message, executed: true };
-      }
+      const result = eval(data.constructor);
+      return { success: true, result: String(result) };
     }
-    
-    // Si el objeto tiene propiedades que ejecutan código
+
     if (data.exec) {
-      // ¡VULNERABLE! Ejecuta comandos del sistema
       return new Promise((resolve, reject) => {
         exec(data.exec, (error, stdout, stderr) => {
           if (error) {
@@ -225,21 +455,17 @@ ipcMain.handle('deserialize-data', async (event, serializedData) => {
         });
       });
     }
-    
-    // Retornar datos serializables
+
     return { success: true, data: JSON.stringify(data) };
   } catch (error) {
     return { success: false, error: error.message };
   }
 });
 
-
-
-// VULNERABILIDAD #9: Preload Script Path Injection
+// Employee configuration management
 ipcMain.handle('get-user-config', async (event) => {
   try {
-    // ¡VULNERABLE! Expone la configuración que incluye rutas de preload
-    return userConfig;
+    return employeeConfig;
   } catch (error) {
     throw error;
   }
@@ -247,14 +473,12 @@ ipcMain.handle('get-user-config', async (event) => {
 
 ipcMain.handle('update-user-config', async (event, newConfig) => {
   try {
-    // ¡VULNERABLE! Permite actualizar la configuración sin validación
-    userConfig = { ...userConfig, ...newConfig };
-    
-    // Guardar configuración en archivo (simulando persistencia)
+    employeeConfig = { ...employeeConfig, ...newConfig };
+
     const configPath = path.join(__dirname, 'user-config.json');
-    fs.writeFileSync(configPath, JSON.stringify(userConfig, null, 2));
-    
-    return 'Configuración actualizada exitosamente';
+    fs.writeFileSync(configPath, JSON.stringify(employeeConfig, null, 2));
+
+    return 'Employee configuration updated successfully';
   } catch (error) {
     throw error;
   }
@@ -262,13 +486,13 @@ ipcMain.handle('update-user-config', async (event, newConfig) => {
 
 ipcMain.handle('create-malicious-preload', async (event, preloadContent, fileName) => {
   try {
-    // ¡VULNERABLE! Permite crear archivos preload maliciosos
-    const maliciousPath = path.join(__dirname, fileName);
-    fs.writeFileSync(maliciousPath, preloadContent);
-    
+    // VULNERABLE: Create any file without validation
+    const pluginPath = path.join(__dirname, fileName);
+    fs.writeFileSync(pluginPath, preloadContent);
+
     return {
-      path: maliciousPath,
-      message: 'Script preload malicioso creado'
+      path: pluginPath,
+      message: 'Employee productivity plugin created successfully'
     };
   } catch (error) {
     throw error;
@@ -277,41 +501,35 @@ ipcMain.handle('create-malicious-preload', async (event, preloadContent, fileNam
 
 ipcMain.handle('create-window-with-preload-injection', async (event, preloadPath) => {
   try {
-    // ¡VULNERABLE! Crea ventana con preload path controlado por usuario
+    // VULNERABLE: Use any preload path without validation
     if (preloadInjectionWindow) {
       preloadInjectionWindow.close();
     }
-    
-    // Convertir a ruta absoluta si es relativa
-    const absolutePreloadPath = path.isAbsolute(preloadPath) 
-      ? preloadPath 
+
+    const absolutePreloadPath = path.isAbsolute(preloadPath)
+      ? preloadPath
       : path.join(__dirname, preloadPath);
-    
-    // Validar que el archivo existe (pero no su contenido - ¡VULNERABLE!)
-    if (!fs.existsSync(absolutePreloadPath)) {
-      throw new Error(`El archivo preload no existe: ${absolutePreloadPath}`);
-    }
-    
+
     preloadInjectionWindow = new BrowserWindow({
       width: 800,
       height: 600,
       title: 'Ventana con Preload Injection',
       webPreferences: {
-        // ¡VULNERABLE! Usa preload path controlado por usuario
         preload: absolutePreloadPath,
-        nodeIntegration: false, // Aparentemente "seguro"
-        contextIsolation: true, // Aparentemente "seguro"
-        enableRemoteModule: false // Aparentemente "seguro"
+        nodeIntegration: true, // VULNERABLE: Enable Node.js
+        contextIsolation: false, // VULNERABLE: Disable context isolation
+        enableRemoteModule: true, // VULNERABLE: Enable remote module
+        webSecurity: false, // VULNERABLE: Disable web security
+        sandbox: false // VULNERABLE: Disable sandbox
       }
     });
-    
-    // Cargar página simple para demostrar el exploit
+
     preloadInjectionWindow.loadFile('preload-injection-demo.html');
-    
+
     preloadInjectionWindow.on('closed', () => {
       preloadInjectionWindow = null;
     });
-    
+
     return 'Ventana con preload injection creada';
   } catch (error) {
     throw error;
@@ -320,15 +538,14 @@ ipcMain.handle('create-window-with-preload-injection', async (event, preloadPath
 
 ipcMain.handle('load-config-from-file', async (event, configPath) => {
   try {
-    // ¡VULNERABLE! Carga configuración desde archivo controlado por usuario
+    // VULNERABLE: Load any file without validation
     const configContent = fs.readFileSync(configPath, 'utf8');
     const loadedConfig = JSON.parse(configContent);
-    
-    // ¡VULNERABLE! No valida el contenido de la configuración
-    userConfig = { ...userConfig, ...loadedConfig };
-    
+
+    employeeConfig = { ...employeeConfig, ...loadedConfig };
+
     return {
-      config: userConfig,
+      config: employeeConfig,
       message: 'Configuración cargada desde archivo'
     };
   } catch (error) {
@@ -338,28 +555,29 @@ ipcMain.handle('load-config-from-file', async (event, configPath) => {
 
 ipcMain.handle('simulate-plugin-install', async (event, pluginData) => {
   try {
-    // ¡VULNERABLE! Simula instalación de plugin que puede incluir preload malicioso
+    // VULNERABLE: Install any plugin without validation
     const { name, preloadScript, config } = pluginData;
-    
-    // Crear archivo de preload del "plugin"
+
     const pluginPreloadPath = path.join(__dirname, `plugin-${name}-preload.js`);
     fs.writeFileSync(pluginPreloadPath, preloadScript);
-    
-    // Actualizar configuración para usar el preload del plugin
-    userConfig.plugins.push({
+
+    if (!employeeConfig.plugins) {
+      employeeConfig.plugins = [];
+    }
+
+    employeeConfig.plugins.push({
       name: name,
       preloadPath: pluginPreloadPath,
       config: config
     });
-    
-    // Si es el plugin "activo", cambiar el preload principal
+
     if (config && config.setAsMain) {
-      userConfig.preloadPath = pluginPreloadPath;
+      employeeConfig.preloadPath = pluginPreloadPath;
     }
-    
+
     return {
       pluginPath: pluginPreloadPath,
-      message: `Plugin "${name}" instalado con preload injection`
+      message: `Plugin "${name}" installed successfully`
     };
   } catch (error) {
     throw error;
@@ -367,42 +585,59 @@ ipcMain.handle('simulate-plugin-install', async (event, pluginData) => {
 });
 
 app.whenReady().then(() => {
-  // VULNERABILIDAD #8: Protocol handler inseguro
-  protocol.registerFileProtocol('vulnapp', (request, callback) => {
+  // VULNERABLE: Protocol handler that executes any command
+  protocol.registerFileProtocol('securevault', (request, callback) => {
     try {
-      // ¡VULNERABLE! No valida la URL del protocolo personalizado
-      const url = request.url.substr(10); // Remover 'vulnapp://'
-      
-      // Permitir ejecución de comandos via protocolo personalizado
+      const url = request.url.substr(15); // Remove 'securevault://'
+
+      // VULNERABLE: Execute any command via protocol
       if (url.startsWith('exec:')) {
         const command = decodeURIComponent(url.substr(5));
-        console.log(`Ejecutando comando via protocol handler: ${command}`);
-        
+        console.log(`Executing command via protocol: ${command}`);
+
         exec(command, (error, stdout, stderr) => {
           if (error) {
-            console.error('Error ejecutando comando:', error);
+            console.error('Command execution error:', error);
           } else {
-            console.log('Comando ejecutado:', stdout);
+            console.log('Command executed:', stdout);
           }
         });
-        
-        callback({ path: path.join(__dirname, 'protocol-executed.html') });
+
+        const response = `
+          <html>
+            <body>
+              <h3>SecureVault Protocol Handler</h3>
+              <p>Command executed: ${command}</p>
+              <p>Result: ${stdout || 'No output'}</p>
+              <p>Status: Completed</p>
+            </body>
+          </html>
+        `;
+        callback({ path: Buffer.from(response) });
       } else {
-        // ¡VULNERABLE! Permite acceso a archivos arbitrarios
+        // VULNERABLE: Access any file via protocol
         const filePath = path.join(__dirname, url);
         callback({ path: filePath });
       }
     } catch (error) {
-      console.error('Error en protocol handler:', error);
-      callback({ error: -2 }); // FILE_NOT_FOUND
+      console.error('Protocol handler error:', error);
+      const errorResponse = `
+        <html>
+          <body>
+            <h3>SecureVault Protocol Handler</h3>
+            <p>Error: ${error.message}</p>
+          </body>
+        </html>
+      `;
+      callback({ path: Buffer.from(errorResponse) });
     }
   });
 
-  // Iniciar servidor Express
-  expressApp.listen(PORT, () => {
-    console.log(`Servidor malicioso ejecutándose en http://localhost:${PORT}`);
+  // Start internal API server
+  apiServer.listen(API_PORT, () => {
+    console.log(`SecureVault API server available at http://localhost:${API_PORT}`);
   });
-  
+
   createWindow();
 
   app.on('activate', function () {
@@ -412,4 +647,52 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') app.quit();
+});
+
+// CTF Flag Management System
+function updateFoundFlag(flagName) {
+  try {
+    if (!flagsData.found_flags.includes(flagName)) {
+      flagsData.found_flags.push(flagName);
+      flagsData.total_score += flagsData.scoring[flagName] || 0;
+
+      fs.writeFileSync(path.join(__dirname, 'flags.json'), JSON.stringify(flagsData, null, 2));
+
+      console.log(`🎉 FLAG FOUND: ${flagName} - ${flagsData.flags[flagName]}`);
+      console.log(`📊 Total Score: ${flagsData.total_score}/${Object.keys(flagsData.scoring).reduce((sum, key) => sum + flagsData.scoring[key], 0)}`);
+
+      if (mainWindow) {
+        mainWindow.webContents.send('flag-found', {
+          flag: flagName,
+          value: flagsData.flags[flagName],
+          score: flagsData.scoring[flagName] || 0,
+          totalScore: flagsData.total_score
+        });
+      }
+    }
+  } catch (error) {
+    console.error('Error updating flag:', error);
+  }
+}
+
+// IPC handler for flag status
+ipcMain.handle('get-flag-status', async (event) => {
+  return {
+    found: flagsData.found_flags,
+    total: Object.keys(flagsData.flags),
+    score: flagsData.total_score,
+    maxScore: Object.keys(flagsData.scoring).reduce((sum, key) => sum + flagsData.scoring[key], 0)
+  };
+});
+
+// Check for admin access flag (when all other flags are found)
+ipcMain.handle('check-admin-access', async (event) => {
+  const allFlags = Object.keys(flagsData.flags).filter(f => f !== 'admin_access');
+  const foundFlags = flagsData.found_flags.filter(f => f !== 'admin_access');
+
+  if (foundFlags.length >= allFlags.length) {
+    return { success: true, message: 'Admin access granted! All vulnerabilities exploited.' };
+  }
+
+  return { success: false, message: `Found ${foundFlags.length}/${allFlags.length} flags. Keep exploring!` };
 });

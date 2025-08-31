@@ -1,19 +1,26 @@
 {
-  "name": "electron-vulnerable-lab",
-  "version": "1.0.0",
-  "description": "Laboratorio de vulnerabilidades comunes en Electron",
+  "name": "securevault-employee-portal",
+  "version": "2.1.3",
+  "description": "SecureVault Corp Employee Portal - Internal productivity application",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev"
   },
-  "keywords": ["electron", "security", "vulnerabilities", "lab"],
-  "author": "Security Lab",
+  "keywords": [
+    "electron",
+    "productivity",
+    "employee",
+    "portal",
+    "securevault"
+  ],
+  "author": "SecureVault Corp Development Team",
   "license": "MIT",
   "devDependencies": {
     "electron": "^27.0.0"
   },
   "dependencies": {
-    "express": "^4.18.2"
+    "express": "^4.18.2",
+    "node-fetch": "^3.3.2"
   }
 }
